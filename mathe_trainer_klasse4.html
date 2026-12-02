@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathe-Trainer – Klasse 4</title>
+<style>
+:root{--ink:#203047;--muted:#607086;--blue:#2864c5;--pale:#edf4ff;--green:#16794b;--red:#b33a3a;--line:#dce4ef;--paper:#fff;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,#193c70,#3476c9);color:white;padding:28px 18px 24px}
+.hero{max-width:1000px;margin:auto}h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:0 0 6px}header p{margin:0;color:#e5efff}
+main{max-width:1000px;margin:22px auto;padding:0 16px 50px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:white;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px;box-shadow:0 4px 16px #2030470a}
+.progress-wrap{flex:1;min-width:210px}.progress-label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);margin-bottom:6px}.track{height:10px;background:#e8edf5;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:#2c9b68;transition:width .25s}
+button{border:0;border-radius:10px;padding:10px 15px;font:inherit;font-weight:650;cursor:pointer;background:var(--blue);color:white}button:hover{filter:brightness(.95)}button.secondary{background:#eaf0f8;color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid #f3bd4d;outline-offset:2px}
+.topic{background:white;border:1px solid var(--line);border-radius:16px;margin:14px 0;overflow:hidden;box-shadow:0 4px 16px #20304708}
+.topic-head{display:flex;align-items:center;gap:12px;padding:16px 18px;cursor:pointer;list-style:none}.topic-head::-webkit-details-marker{display:none}.topic-head:after{content:"＋";margin-left:auto;color:var(--blue);font-size:1.35rem;font-weight:700}.topic[open] .topic-head:after{content:"−"}
+.num{width:34px;height:34px;border-radius:10px;background:var(--pale);color:var(--blue);display:grid;place-items:center;font-weight:800;flex:none}
+.topic-title{font-weight:750}.topic-sub{font-size:.87rem;color:var(--muted)}.topic-body{padding:0 18px 18px;border-top:1px solid var(--line)}
+.question{padding:17px 0;border-bottom:1px dashed var(--line)}.question:last-child{border-bottom:0}.qtitle{font-weight:700;margin-bottom:8px}.qtext{margin:0 0 10px}
+.answer-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.answer-row input{width:min(270px,100%);padding:10px 12px;border:1px solid #bdc9d8;border-radius:9px;font:inherit}.answer-row select{padding:10px;border:1px solid #bdc9d8;border-radius:9px;font:inherit;max-width:100%}
+.feedback{margin-top:9px;padding:9px 12px;border-radius:9px;display:none}.feedback.good{display:block;background:#e9f7ef;color:#11643d}.feedback.bad{display:block;background:#fff0ee;color:#9e3029}.feedback.neutral{display:block;background:#eef4fc;color:#284f83}
+.hint{font-size:.9rem;color:var(--muted);margin-top:7px}.score{font-weight:800;color:var(--blue)}
+.footer-actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.summary{display:none;background:white;border:2px solid #b9d8c8;border-radius:16px;padding:20px;margin-top:18px}.summary h2{margin-top:0}
+.small{font-size:.88rem;color:var(--muted)}.tag{display:inline-block;background:#fff3d8;color:#805700;border-radius:20px;padding:2px 9px;font-size:.78rem;font-weight:700;margin-left:6px}
+@media(max-width:600px){.toolbar{align-items:stretch}.toolbar button{width:100%}.topic-head{padding:13px}.topic-body{padding:0 13px 14px}}
+@media print{body{background:white}.toolbar,.footer-actions,button{display:none!important}.topic{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<header><div class="hero">
+<h1>🧠 Mathe-Trainer – Klasse 4</h1>
+<p>Üben, ausprobieren und am Ende selbst kontrollieren · passend zur Lernzielkontrolle Nr. 2</p>
+</div></header>
+<main>
+<div class="toolbar">
+ <div class="progress-wrap">
+  <div class="progress-label"><span>Dein Lernfortschritt</span><strong id="progressText">0 von 33 Aufgaben geprüft</strong></div>
+  <div class="track"><div class="bar" id="progressBar"></div></div>
+ </div>
+ <div><span class="score" id="scoreText">0 richtig</span></div>
+ <button class="secondary" onclick="toggleAll(true)">Alle Themen öffnen</button>
+ <button class="secondary" onclick="toggleAll(false)">Alle schließen</button>
+</div>
+<div id="topics"></div>
+<div class="footer-actions">
+<button onclick="finish()">Auswertung anzeigen</button>
+<button class="secondary" onclick="resetAll()">Übung zurücksetzen</button>
+<button class="secondary" onclick="window.print()">Drucken</button>
+</div>
+<section class="summary" id="summary" aria-live="polite">
+<h2>🎉 Deine Auswertung</h2><p id="summaryText"></p><p id="summaryTip" class="small"></p>
+<button onclick="showSolutions()">Alle Lösungen anzeigen</button>
+</section>
+<p class="small">Tipp: Rechne möglichst erst selbst. Bei schriftlichen Aufgaben kannst du deine Rechnung auf einem Blatt Papier notieren und hier das Ergebnis eintragen. Kommas und Punkte in großen Zahlen werden bei der Kontrolle berücksichtigt.</p>
+</main>
+<script>
+const topics = [
+{title:"Schriftliche Addition und Subtraktion",sub:"Stelle die Zahlen untereinander und achte auf Überträge und Entbündeln.",qs:[
+{q:"Rechne schriftlich: 3.487 + 2.956",a:"6443",e:"3.487 + 2.956 = 6.443."},
+{q:"Rechne schriftlich: 8.002 − 3.675",a:"4327",e:"8.002 − 3.675 = 4.327. Achte beim Entbündeln besonders auf die Nullen."},
+{q:"Rechne schriftlich: 46.785 + 28.639",a:"75424",e:"46.785 + 28.639 = 75.424.",hard:true}]},
+{title:"Stellentafel",sub:"Einer bis Millionen: Welche Bedeutung hat jede Ziffer?",qs:[
+{q:"Welche Ziffer steht in der Zahl 5.284.731 an der Hunderttausenderstelle?",a:"2",e:"Die 2 steht an der Hunderttausenderstelle."},
+{q:"Schreibe als Zahl: 3 Millionen, 4 Hunderttausender, 0 Zehntausender, 8 Tausender, 2 Hunderter, 5 Zehner und 6 Einer.",a:"3408256",e:"3.408.256"},
+{q:"Welchen Wert hat die Ziffer 7 in der Zahl 1.274.906?",a:"70000",e:"Die 7 steht an der Zehntausenderstelle und hat den Wert 70.000."}]},
+{title:"Multiplizieren und Dividieren an der Stellentafel",sub:"Nutze die Veränderungen der Stellenwerte.",qs:[
+{q:"4.326 × 10 = ?",a:"43260",e:"Beim Multiplizieren mit 10 rückt jede Ziffer eine Stelle nach links: 43.260."},
+{q:"58.000 : 100 = ?",a:"580",e:"Beim Teilen durch 100 rückt jede Ziffer zwei Stellen nach rechts: 580."},
+{q:"7.205 × 100 = ?",a:"720500",e:"7.205 × 100 = 720.500.",hard:true}]},
+{title:"Zahlenstrahl bis 1.000.000",sub:"Ordne Zahlen und finde die passende Lage.",qs:[
+{q:"Welche Zahl liegt genau in der Mitte zwischen 200.000 und 300.000?",a:"250000",e:"Der Abstand beträgt 100.000. Die Hälfte davon sind 50.000."},
+{q:"Welche Zahl ist auf einem Zahlenstrahl weiter rechts: 608.900 oder 609.080?",a:"609080",e:"609.080 ist größer als 608.900."},
+{q:"Ein Zahlenstrahl geht von 0 bis 1.000.000 und ist in 10 gleich große Abschnitte geteilt. Welche Zahl steht beim 7. Strich nach der 0?",a:"700000",e:"Jeder Abschnitt entspricht 100.000. Der siebte Strich ist 700.000."}]},
+{title:"Rechenstrich",sub:"Zerlege Zahlen in passende Sprünge und rechne schrittweise.",qs:[
+{q:"Starte bei 3.450 und springe +2.000, +300 und +50. Wo landest du?",a:"5800",e:"3.450 + 2.000 + 300 + 50 = 5.800."},
+{q:"Rechne am Rechenstrich: 8.200 − 1.500 − 700.",a:"6000",e:"8.200 − 1.500 = 6.700; 6.700 − 700 = 6.000."},
+{q:"Von 24.750 bis 30.000: Wie groß ist der Sprung?",a:"5250",e:"30.000 − 24.750 = 5.250."}]},
+{title:"Addition und Subtraktion im Millionenraum",sub:"Rechne sicher mit großen Zahlen.",qs:[
+{q:"345.678 + 123.456 = ?",a:"469134",e:"345.678 + 123.456 = 469.134."},
+{q:"900.000 − 456.789 = ?",a:"443211",e:"900.000 − 456.789 = 443.211."},
+{q:"1.250.000 + 875.000 = ?",a:"2125000",e:"1.250.000 + 875.000 = 2.125.000.",hard:true}]},
+{title:"Rechenwege bei der Addition",sub:"Finde clevere Zerlegungen und nutze Tausch- und Verbindungsgesetz.",qs:[
+{q:"Rechne geschickt: 398 + 257. (Tipp: Ergänze 398 zuerst auf 400.)",a:"655",e:"398 + 257 = 400 + 255 = 655."},
+{q:"Rechne geschickt: 125 + 376 + 75. Welche Summe ergibt sich?",a:"576",e:"125 + 75 = 200; 200 + 376 = 576."},
+{q:"Ergänze zur nächsten vollen Tausend: 3.685 + ___ = 4.000.",a:"315",e:"Von 3.685 bis 4.000 fehlen 315."}]},
+{title:"Sachaufgaben",sub:"Lies genau, notiere die passende Rechnung und gib die Antwort an.",qs:[
+{q:"Eine Bücherei hat 2.485 Bücher. Sie bekommt 675 neue Bücher. Wie viele Bücher hat sie nun?",a:"3160",e:"2.485 + 675 = 3.160 Bücher."},
+{q:"Für ein Schulfest werden 1.250 Eintrittskarten gedruckt. 875 Karten werden verkauft. Wie viele sind noch übrig?",a:"375",e:"1.250 − 875 = 375 Karten."},
+{q:"Ein Bus fährt morgens 128 km und nachmittags 156 km. Wie viele Kilometer fährt er an 5 solchen Tagen insgesamt?",a:"1420",e:"128 + 156 = 284 km pro Tag. 284 × 5 = 1.420 km.",hard:true}]},
+{title:"Flächeninhalte",sub:"Berechne Rechteckflächen und achte auf die passenden Einheiten.",qs:[
+{q:"Ein Rechteck ist 8 cm lang und 5 cm breit. Wie groß ist seine Fläche in cm²?",a:"40",e:"Fläche = Länge × Breite = 8 × 5 = 40 cm²."},
+{q:"Ein rechteckiger Garten ist 12 m lang und 7 m breit. Wie groß ist seine Fläche in m²?",a:"84",e:"12 × 7 = 84 m²."},
+{q:"Ein Rechteck hat eine Fläche von 54 cm² und ist 9 cm breit. Wie lang ist es?",a:"6",e:"54 : 9 = 6 cm."}]},
+{title:"Rechte Winkel und parallele Linien",sub:"Erkenne geometrische Eigenschaften.",qs:[
+{q:"Wie viele rechte Winkel hat ein Rechteck?",a:"4",e:"Ein Rechteck hat vier rechte Winkel."},
+{q:"Welche Aussage stimmt?",a:"parallel",choices:["parallel","senkrecht","gekrümmt"],e:"Parallele Linien haben überall den gleichen Abstand und treffen sich nicht."},
+{q:"Wie nennt man zwei Linien, die sich im rechten Winkel schneiden?",a:"senkrecht",choices:["parallel","senkrecht","gleich lang"],e:"Linien, die sich im 90°-Winkel schneiden, heißen senkrecht zueinander."}]},
+{title:"Sachaufgaben der Woche – Knobelrunde",sub:"Gemischte Aufgaben wie bei einer Wochen-Sachaufgabe.",qs:[
+{q:"Mia spart 8 Wochen lang jede Woche 12 €. Danach bekommt sie 25 € geschenkt. Wie viel Geld hat sie dann?",a:"121",e:"8 × 12 € = 96 €. 96 € + 25 € = 121 €."},
+{q:"Ein Sportverein bestellt 24 Kisten mit je 18 Bällen. Wie viele Bälle sind das insgesamt?",a:"432",e:"24 × 18 = 24 × (20 − 2) = 480 − 48 = 432."},
+{q:"Ein Ausflug kostet insgesamt 1.368 €. Die Kosten werden gerecht auf 24 Kinder verteilt. Wie viel zahlt jedes Kind?",a:"57",e:"1.368 : 24 = 57 € pro Kind.",hard:true}]}
+];
+let checked=0, correct=0, solutionsVisible=false;
+function norm(s){return String(s).toLowerCase().replace(/[.\s€]/g,"").replace(/,/g,"").trim()}
+function render(){
+ const root=document.getElementById('topics');
+ root.innerHTML=topics.map((t,i)=>`<details class="topic" ${i===0?'open':''}>
+ <summary class="topic-head"><span class="num">${i+1}</span><span><span class="topic-title">${t.title}</span><br><span class="topic-sub">${t.sub}</span></span></summary>
+ <div class="topic-body">${t.qs.map((q,j)=>`<div class="question" id="q-${i}-${j}">
+ <div class="qtitle">Aufgabe ${j+1}${q.hard?'<span class="tag">Knifflig</span>':''}</div>
+ <p class="qtext">${q.q}</p>
+ <div class="answer-row">${q.choices?`<select id="a-${i}-${j}"><option value="">Bitte auswählen …</option>${q.choices.map(c=>`<option value="${c}">${c}</option>`).join('')}</select>`:`<input id="a-${i}-${j}" type="text" inputmode="decimal" autocomplete="off" placeholder="Deine Antwort">`}
+ <button onclick="check(${i},${j})">Prüfen</button></div>
+ <div class="feedback" id="f-${i}-${j}" aria-live="polite"></div>
+ </div>`).join('')}</div></details>`).join('');
+}
+function check(i,j){
+ const q=topics[i].qs[j], el=document.getElementById(`a-${i}-${j}`), fb=document.getElementById(`f-${i}-${j}`);
+ if(!el.value.trim()){fb.className='feedback neutral';fb.textContent='Trage zuerst eine Antwort ein.';return}
+ if(!el.dataset.done){checked++;el.dataset.done='1'}
+ const ok=norm(el.value)===norm(q.a);
+ if(ok){if(el.dataset.correct!=='1')correct++;el.dataset.correct='1';fb.className='feedback good';fb.textContent='✓ Richtig! '+q.e}
+ else {if(el.dataset.correct==='1')correct--;el.dataset.correct='0';fb.className='feedback bad';fb.textContent='Noch nicht ganz. Versuche es noch einmal!'}
+ update();
+}
+function update(){
+ const total=topics.reduce((s,t)=>s+t.qs.length,0);
+ document.getElementById('progressText').textContent=`${checked} von ${total} Aufgaben geprüft`;
+ document.getElementById('progressBar').style.width=(checked/total*100)+'%';
+ document.getElementById('scoreText').textContent=correct+' richtig';
+}
+function toggleAll(open){document.querySelectorAll('details.topic').forEach(d=>d.open=open)}
+function finish(){
+ const total=topics.reduce((s,t)=>s+t.qs.length,0);
+ document.getElementById('summary').style.display='block';
+ document.getElementById('summaryText').textContent=`Du hast ${checked} von ${total} Aufgaben geprüft und ${correct} davon richtig gelöst.`;
+ document.getElementById('summaryTip').textContent=checked<total?'Du hast noch nicht alle Aufgaben geprüft. Arbeite die offenen Aufgaben in Ruhe durch.':(correct===total?'Fantastisch – alles richtig!': 'Schau dir die Rückmeldungen an und probiere die noch nicht richtigen Aufgaben erneut.');
+ document.getElementById('summary').scrollIntoView({behavior:'smooth'});
+}
+function showSolutions(){
+ topics.forEach((t,i)=>t.qs.forEach((q,j)=>{
+ const fb=document.getElementById(`f-${i}-${j}`);fb.className='feedback neutral';fb.textContent='Lösung: '+q.a.replace(/(\d)(?=(\d{3})+$)/g,'$1.')+'. '+q.e;
+ }));
+}
+function resetAll(){
+ if(!confirm('Möchtest du wirklich alle Antworten und Rückmeldungen zurücksetzen?'))return;
+ checked=0;correct=0;document.getElementById('summary').style.display='none';render();update();window.scrollTo({top:0,behavior:'smooth'});
+}
+render();update();
+</script>
+</body></html>
